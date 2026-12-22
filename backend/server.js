@@ -2,16 +2,17 @@
 
 
 // server.js
+import "dotenv/config";
 import express from "express";
-import dotenv from "dotenv";
 import cors from "cors";
-import path from "path";
-import { fileURLToPath } from "url";
+import helmet from "helmet";
 import { connectDB } from "./db/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import { errorHandler, HttpError } from "./middleware/errors.js";
+import { SERVABLE_IMAGE, uploadsDir } from "./utils/uploads.js";
 
 // NEW (existing in your project):
 import MetricsDaily from "./models/MetricsDaily.js";
@@ -22,17 +23,9 @@ import User from "./models/User.js";
 // SMTP verify
 import { transporter } from "./utils/mailer.js";
 
-dotenv.config();
-const app = express();
+if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not set");
 
-console.log("[SMTP_ENV]", {
-  host: process.env.SMTP_HOST,
-  port: process.env.SMTP_PORT,
-  secure: process.env.SMTP_SECURE,
-  user: process.env.SMTP_USER,
-  from: process.env.MAIL_FROM,
-  forceGmail: process.env.SMTP_FORCE_GMAIL,
-});
+const app = express();
 
 try {
   await transporter.verify();
@@ -40,10 +33,6 @@ try {
 } catch (e) {
   console.error("❌ SMTP verify failed:", e.message);
 }
-
-// Resolve __dirname for ESM
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // --- CORS (safe for local dev; prod is same-origin) ---
 const RAW_ALLOWED = [
@@ -64,13 +53,16 @@ const RAW_ALLOWED = [
 
 const ALLOWED_ORIGINS = RAW_ALLOWED.map((o) => o.replace(/\/+$/, ""));
 
+// Security headers. "cross-origin" lets the web app show images served from the API.
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+
 app.use(
   cors({
     origin(origin, cb) {
       if (!origin) return cb(null, true); // curl / server-to-server / same-origin
       const norm = origin.replace(/\/+$/, "");
       if (ALLOWED_ORIGINS.includes(norm)) return cb(null, true);
-      return cb(new Error(`CORS: ${origin} not allowed`));
+      return cb(new HttpError(403, "Origin not allowed"));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -83,17 +75,19 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-// Behind proxy
-app.set("trust proxy", true);
+// Trust X-Forwarded-For only from the local Apache proxy, so visitors cannot fake their IP.
+app.set("trust proxy", process.env.TRUST_PROXY || "loopback");
 
-// --- Static uploads (⚠️ key fix) ---
-const uploadsDir = path.join(process.cwd(), "uploads");
-
-// Direct backend path (useful when hitting Node directly)
-app.use("/uploads", express.static(uploadsDir));
-
-// ✅ Also expose via /api so Apache’s “/api → 127.0.0.1:5501” proxy can serve files
-app.use("/api/uploads", express.static(uploadsDir));
+// --- Static uploads ---
+// Only image files are served, and the browser is told never to run anything in them.
+// "/api/uploads" is what Apache's "/api" proxy exposes.
+app.use(
+  ["/uploads", "/api/uploads"],
+  (req, res, next) => (SERVABLE_IMAGE.test(req.path) ? next() : res.sendStatus(404)),
+  express.static(uploadsDir, {
+    setHeaders: (res) => res.set("Content-Security-Policy", "default-src 'none'; sandbox"),
+  })
+);
 
 // ---------- Optional Redis ----------
 let redis = null;
@@ -124,6 +118,8 @@ app.use("/api/metrics", metricsRouterFactory({ User, MetricsDaily, redis, Online
 
 // Health
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
+app.use(errorHandler);
 
 // Start
 await connectDB();

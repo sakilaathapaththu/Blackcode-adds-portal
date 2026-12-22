@@ -41,7 +41,8 @@ export default function makeMetricsRouter({ User, MetricsDaily, redis, OnlinePre
         pageViewsToday,
       });
     } catch (e) {
-      res.status(500).json({ message: e.message || "Failed to load metrics" });
+      console.error(e);
+      res.status(500).json({ message: "Failed to load metrics" });
     }
   });
 

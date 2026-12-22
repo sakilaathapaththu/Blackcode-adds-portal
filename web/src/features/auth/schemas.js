@@ -19,7 +19,7 @@ export const registerSchema = z
     username: required("Username is required"),
     email: z.string().trim().regex(EMAIL_PATTERN, "Enter a valid email (e.g., name@example.com)"),
     phone: z.string().regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
-    password: z.string().min(1, "Password is required"),
+    password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string().min(1, "Confirm your password"),
   })
   .refine(...passwordsMatch);

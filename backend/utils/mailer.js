@@ -22,8 +22,6 @@ export const transporter = nodemailer.createTransport({
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
   },
-  logger: true,
-  debug: true,
 });
 
 export async function sendMail({ to, subject, html }) {

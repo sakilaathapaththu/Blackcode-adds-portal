@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { protect, adminOnly } from "../middleware/auth.js";
+import { checkId } from "../middleware/errors.js";
 import User from "../models/User.js";
 import { deleteUserAndContent } from "../controllers/adminController.js";
 
 const router = Router();
+router.param("id", checkId);
 
 router.get("/users", protect, adminOnly, async (_req, res) => {
   const users = await User.find().select("name username email phone role createdAt");
@@ -18,7 +20,7 @@ router.patch("/users/:id/role", protect, adminOnly, async (req, res) => {
   const user = await User.findByIdAndUpdate(
     req.params.id,
     { role },
-    { new: true }
+    { returnDocument: "after" }
   ).select("-password");
   if (!user) return res.status(404).json({ message: "User not found" });
   res.json({ message: "Role updated", user });

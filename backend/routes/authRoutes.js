@@ -5,16 +5,18 @@ import {
   forgotPassword, resetPasswordWithOTP
 } from "../controllers/authController.js";
 import { protect } from "../middleware/auth.js";
+import {
+  forgotLimits, googleLimit, loginLimits, registerLimit, resetLimit,
+} from "../middleware/rateLimit.js";
 
 const router = Router();
 
-router.post("/register", register);
-router.post("/login", login);
-router.post("/google", googleLogin);
+router.post("/register", registerLimit, register);
+router.post("/login", loginLimits, login);
+router.post("/google", googleLimit, googleLogin);
 router.get("/me", protect, me);
 
-// NEW:
-router.post("/forgot", forgotPassword);           // send OTP
-router.post("/reset", resetPasswordWithOTP);      // verify + set new password
+router.post("/forgot", forgotLimits, forgotPassword); // send OTP
+router.post("/reset", resetLimit, resetPasswordWithOTP); // verify + set new password
 
 export default router;

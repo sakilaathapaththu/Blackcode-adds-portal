@@ -8,8 +8,6 @@ export const connectDB = async () => {
 
     const conn = await mongoose.connect(uri, {
       dbName,                                       // <- ensures the DB name is "addportal"
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
     });
 
     console.log(`✅ MongoDB Connected: ${conn.connection.host}/${dbName}`);

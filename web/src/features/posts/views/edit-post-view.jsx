@@ -28,12 +28,18 @@ import { toLocalInput } from "@/lib/format";
 import { runAction } from "@/lib/run-action";
 
 export default function EditPostView({ id }) {
+  const needsReview = !isAdmin(useAuth().user);
   const fetchPost = useCallback(() => getPost(id), [id]);
   const { data: post, error, reload } = useApiData(fetchPost);
 
   return (
     <PageContainer className="max-w-3xl">
-      <PageHeader title="Edit Post" />
+      <PageHeader
+        title="Edit Post"
+        description={
+          needsReview ? "Changes to an approved ad are reviewed again before going public." : ""
+        }
+      />
       {error && <ErrorState message={error} onRetry={reload} />}
       {!error && !post && <PageSpinner />}
       {post && <EditPostForm post={post} />}
