@@ -7,9 +7,9 @@ export const SITE = {
 
 export const QUICK_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Support", href: "#support" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/about#services" },
+  { label: "Contact us", href: "/contact" },
 ];
 
 export const SOCIAL_LINKS = [

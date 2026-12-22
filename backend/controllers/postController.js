@@ -85,7 +85,7 @@ export const createPost = async (req, res) => {
     contact,
     startDate: startDate ? new Date(startDate) : undefined,
     endDate: endDate ? new Date(endDate) : undefined,
-    image: req.file ? `/uploads/${req.file.filename}` : undefined,
+    image: req.file?.url,
   });
 
   await post.populate("owner", OWNER_FIELDS);
@@ -138,7 +138,7 @@ export const updatePost = async (req, res) => {
   if (contact) post.contact = contact;
   if (startDate !== undefined) post.startDate = startDate ? new Date(startDate) : undefined;
   if (endDate !== undefined) post.endDate = endDate ? new Date(endDate) : undefined;
-  if (req.file) post.image = `/uploads/${req.file.filename}`;
+  if (req.file) post.image = req.file.url;
 
   if (isAdmin(req.user)) {
     if (status) post.status = status;
@@ -150,7 +150,7 @@ export const updatePost = async (req, res) => {
   }
 
   await post.save();
-  if (req.file) removeUpload(oldImage);
+  if (req.file) await removeUpload(oldImage);
   await post.populate("owner", OWNER_FIELDS);
   res.json({ message: "Post updated", post });
 };
@@ -158,7 +158,7 @@ export const updatePost = async (req, res) => {
 export const deletePost = async (req, res) => {
   const post = await findOwnPost(req);
   await post.deleteOne();
-  removeUpload(post.image);
+  await removeUpload(post.image);
   res.json({ message: "Post deleted successfully" });
 };
 

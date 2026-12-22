@@ -66,7 +66,7 @@ export default function NewPostView() {
                 }
                 contactProps={{ transform: digitsOnly(10) }}
               />
-              <ImageField label="Image (optional, up to 5 MB)" onChange={setImage} />
+              <ImageField label="Image (optional, up to 4 MB)" onChange={setImage} />
               <div className="flex justify-end gap-2 border-t pt-4">
                 <Button
                   type="button"

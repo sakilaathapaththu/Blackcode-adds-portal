@@ -24,9 +24,9 @@ export const transporter = nodemailer.createTransport({
   },
 });
 
-export async function sendMail({ to, subject, html }) {
+export async function sendMail({ to, replyTo, subject, html }) {
   const from =
     process.env.MAIL_FROM ||
     `"${process.env.APP_NAME || "App"}" <no-reply@localhost>`;
-  return transporter.sendMail({ from, to, subject, html });
+  return transporter.sendMail({ from, to, replyTo, subject, html });
 }

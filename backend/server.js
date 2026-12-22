@@ -11,6 +11,7 @@ import { connectDB } from "./db/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import { seedCategories } from "./controllers/categoryController.js";
 import { errorHandler, HttpError } from "./middleware/errors.js";
@@ -114,6 +115,7 @@ app.use((req, res, next) => (req.method === "GET" ? trackMw(req, res, next) : ne
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/contact", contactRoutes);
 if (adminRoutes) app.use("/api/admin", adminRoutes);
 
 // Metrics routes

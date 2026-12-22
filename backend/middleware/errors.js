@@ -20,7 +20,7 @@ export function errorHandler(err, _req, res, _next) {
   if (err instanceof HttpError) return res.status(err.status).json({ message: err.message });
   if (err instanceof multer.MulterError) {
     const tooBig = err.code === "LIMIT_FILE_SIZE";
-    return res.status(400).json({ message: tooBig ? "Image must be 5 MB or smaller" : "Invalid upload" });
+    return res.status(400).json({ message: tooBig ? "Image must be 4 MB or smaller" : "Invalid upload" });
   }
   if (err instanceof mongoose.Error.ValidationError || err instanceof mongoose.Error.CastError) {
     return res.status(400).json({ message: "Invalid data" });

@@ -139,7 +139,7 @@ export const googleLogin = async (req, res) => {
 };
 
 const otpEmail = (otp, minutes) => {
-  const appName = process.env.APP_NAME || "Your App";
+  const appName = process.env.APP_NAME || "CampusHub";
   const support = process.env.SUPPORT_EMAIL || "support@example.com";
   return {
     subject: `${appName} Password Reset OTP`,

@@ -9,4 +9,8 @@ export const ROUTES = {
   newPost: "/posts/new",
   editPost: (id) => `/posts/edit/${id}`,
   dashboard: "/dashboard",
+  about: "/about",
+  contact: "/contact",
+  privacy: "/privacy",
+  terms: "/terms",
 };

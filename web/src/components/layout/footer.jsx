@@ -9,8 +9,8 @@ import PostAdBanner from "@/components/layout/post-ad-banner";
 
 const LINK = "transition-colors hover:text-brand-yellow";
 const LEGAL_LINKS = [
-  { label: "Privacy", href: "#privacy" },
-  { label: "Terms", href: "#terms" },
+  { label: "Privacy", href: ROUTES.privacy },
+  { label: "Terms", href: ROUTES.terms },
 ];
 
 function Column({ title, children }) {
@@ -81,14 +81,14 @@ export default function Footer() {
 
           <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-center text-xs md:flex-row md:pr-16">
             <p>
-              © {new Date().getFullYear()} {SITE.name}. Developed by{" "}
+              © {new Date().getFullYear()} {SITE.developer.name}. All rights reserved. Developed by{" "}
               <a
                 href={SITE.developer.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-white hover:text-brand-yellow"
               >
-                {SITE.developer.name}
+                blackcodedev.com
               </a>
             </p>
             <ul className="flex gap-5">

@@ -87,7 +87,7 @@ function EditPostForm({ post }) {
             fit="object-contain"
             className="h-56 rounded-lg"
           />
-          <ImageField label="Replace image (up to 5 MB)" onChange={setImage} />
+          <ImageField label="Replace image (up to 4 MB)" onChange={setImage} />
           <PostFields />
           <ScheduleReadOnly post={post} />
           {canModerate && <ModerationFields />}

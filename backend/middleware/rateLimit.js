@@ -35,6 +35,7 @@ export const postWriteLimit = limiter({
   message: { message: "Too many posts or edits. Please try again later." },
   skip: (req) => req.user.role === "provider",
 });
+export const contactLimit = limiter({ windowMs: 60 * MINUTES, limit: 10 });
 export const registerLimit = limiter({ windowMs: 60 * MINUTES, limit: 30 });
 export const googleLimit = limiter({ limit: 100 });
 export const forgotLimits = [

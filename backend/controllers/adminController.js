@@ -23,7 +23,7 @@ export async function deleteUserAndContent(req, res) {
 
   const posts = await Post.find({ owner: id }).select("image");
   const images = posts.map((post) => post.image).filter(Boolean);
-  images.forEach(removeUpload);
+  await Promise.all(images.map(removeUpload));
 
   const { deletedCount } = await Post.deleteMany({ owner: id });
   await User.findByIdAndDelete(id);

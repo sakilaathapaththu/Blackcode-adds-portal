@@ -41,6 +41,17 @@ export default function RegisterForm() {
       <PasswordField name="password" label="Password" autoComplete="new-password" />
       <PasswordField name="confirmPassword" label="Confirm Password" autoComplete="new-password" />
       <SubmitButton>Sign Up</SubmitButton>
+      <p className="text-center text-xs text-muted-foreground">
+        By signing up you agree to our{" "}
+        <Link href={ROUTES.terms} className="text-primary hover:underline">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href={ROUTES.privacy} className="text-primary hover:underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
       <p className="text-center text-sm">
         Already have an account?{" "}
         <Link href={ROUTES.login} replace className="text-primary hover:underline">

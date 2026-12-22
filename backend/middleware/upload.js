@@ -1,9 +1,7 @@
 import { randomBytes } from "crypto";
-import { writeFile } from "fs/promises";
-import path from "path";
 import multer from "multer";
 import { HttpError } from "./errors.js";
-import { removeUpload, uploadsDir } from "../utils/uploads.js";
+import { removeUpload, saveUpload } from "../utils/uploads.js";
 
 const startsWith = (buffer, bytes, offset = 0) =>
   buffer.subarray(offset, offset + bytes.length).equals(Buffer.from(bytes));
@@ -20,7 +18,7 @@ function imageExtension(buffer) {
 
 const receive = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 4 * 1024 * 1024, files: 1 },
 }).single("image");
 
 async function store(req, res, next) {
@@ -29,12 +27,13 @@ async function store(req, res, next) {
   const extension = imageExtension(req.file.buffer);
   if (!extension) throw new HttpError(400, "Only JPG, PNG, GIF, WebP or AVIF images are allowed");
 
-  req.file.filename = `${Date.now()}-${randomBytes(8).toString("hex")}.${extension}`;
-  await writeFile(path.join(uploadsDir, req.file.filename), req.file.buffer);
+  const filename = `${Date.now()}-${randomBytes(8).toString("hex")}.${extension}`;
+  const type = `image/${extension === "jpg" ? "jpeg" : extension}`;
+  req.file.url = await saveUpload(filename, req.file.buffer, type);
 
   // Do not keep the file if the request is rejected later.
   res.on("finish", () => {
-    if (res.statusCode >= 400) removeUpload(req.file.filename);
+    if (res.statusCode >= 400) removeUpload(req.file.url);
   });
   next();
 }
