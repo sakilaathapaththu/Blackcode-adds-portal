@@ -1,0 +1,7 @@
+.next
+node_modules
+package-lock.json
+src/components/ui
+src/config/seo.js
+public
+AGENTS.md

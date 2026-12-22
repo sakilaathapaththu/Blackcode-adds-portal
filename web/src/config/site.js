@@ -1,0 +1,22 @@
+export const SITE = {
+  name: "SpotMyAd",
+  tagline: "Your comprehensive solution for all your needs.",
+  contactEmail: "helloblackcodedev@gmail.com",
+  developer: { name: "BlackCode Devs", url: "https://www.blackcodedev.com" },
+};
+
+export const QUICK_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
+  { label: "Support", href: "#support" },
+];
+
+export const SOCIAL_LINKS = [
+  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61579288540278" },
+  { label: "Instagram", href: "https://www.instagram.com/blackcodedevs" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/blackcodedevs/" },
+];
+
+export const GOOGLE_CLIENT_ID =
+  "801008777970-q7dpn0jjusocfdfv7l6om5281ktue9vf.apps.googleusercontent.com";
