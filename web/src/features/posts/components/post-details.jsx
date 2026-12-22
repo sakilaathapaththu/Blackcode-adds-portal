@@ -75,7 +75,7 @@ export default function PostDetails({ post, onClose }) {
             )}
 
             <div className="flex flex-col gap-4 p-6">
-              <Badge variant="secondary" className="bg-blue-50 text-blue-700">
+              <Badge variant="secondary" className="bg-secondary text-secondary-foreground">
                 {post.category}
               </Badge>
               <DialogTitle className="text-2xl font-bold">{post.title}</DialogTitle>

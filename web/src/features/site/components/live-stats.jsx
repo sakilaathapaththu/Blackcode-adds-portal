@@ -6,10 +6,10 @@ import { useApiData } from "@/hooks/use-api-data";
 
 const REFRESH_MS = 45_000;
 const STATS = [
-  ["onlineNow", "online"],
-  ["uniqueToday", "uniques"],
-  ["pageViewsToday", "views"],
-  ["registeredUsers", "users"],
+  ["onlineNow", "online now"],
+  ["uniqueToday", "visitors today"],
+  ["pageViewsToday", "views today"],
+  ["registeredUsers", "members"],
 ];
 
 /** Visitor counters in the footer. */
@@ -22,15 +22,16 @@ export default function LiveStats() {
   }, [reload]);
 
   return (
-    <p
-      title={error || "Live site stats"}
-      className="flex flex-wrap justify-center gap-x-4 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs text-white"
-    >
+    <dl title={error || "Live site stats"} className="grid grid-cols-4 gap-2 md:grid-cols-2">
       {STATS.map(([key, label]) => (
-        <span key={key}>
-          <b>{data?.[key] ?? 0}</b> {label}
-        </span>
+        <div
+          key={key}
+          className="flex flex-col-reverse rounded-xl border border-white/10 bg-white/5 px-4 py-2 md:min-w-28"
+        >
+          <dt className="text-xs">{label}</dt>
+          <dd className="text-xl font-bold text-white">{data?.[key] ?? 0}</dd>
+        </div>
       ))}
-    </p>
+    </dl>
   );
 }

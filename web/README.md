@@ -1,6 +1,6 @@
-# SpotMyAd web (Next.js)
+# CampusHub web (Next.js)
 
-The frontend for SpotMyAd. It talks to the Express API in `../backend`.
+The frontend for CampusHub. It talks to the Express API in `../backend`.
 
 ```bash
 npm install

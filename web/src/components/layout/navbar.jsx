@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Home, LogIn, LogOut, Menu, Plus, UserCircle } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogIn, LogOut, Menu, Plus, UserCircle } from "lucide-react";
 import { toast } from "sonner";
 import { ROUTES } from "@/config/routes";
 import { SITE } from "@/config/site";
@@ -11,11 +11,13 @@ import { useAuth } from "@/features/auth/auth-context";
 import LoginRequiredDialog from "@/components/layout/login-required-dialog";
 import Logo from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const onHome = usePathname() === ROUTES.home;
   const [menuOpen, setMenuOpen] = useState(false);
   const [askLogin, setAskLogin] = useState(false);
 
@@ -31,48 +33,57 @@ export default function Navbar() {
     toast.info("Please log in to continue.");
   };
 
-  const actions = (
-    <>
-      <Button variant="ghost" size="lg" onClick={() => go(ROUTES.home)}>
-        <Home /> All Ads
-      </Button>
-      <span className="hidden flex-1 lg:block" />
-      {user ? (
-        <>
-          <Button variant="ghost" size="lg" onClick={() => go(ROUTES.profile)}>
-            <UserCircle /> {user.name || "Profile"}
-          </Button>
-          <Button variant="destructive" size="lg" onClick={() => logout(ROUTES.home)}>
-            <LogOut /> Logout
-          </Button>
-        </>
-      ) : (
-        <Button
-          variant="outline"
-          size="lg"
-          className="border-2 border-primary text-primary"
-          onClick={() => go(ROUTES.login)}
-        >
-          <LogIn /> Login
-        </Button>
+  const browseLink = (
+    <Link
+      href={ROUTES.home}
+      onClick={() => setMenuOpen(false)}
+      aria-current={onHome ? "page" : undefined}
+      className={cn(
+        "border-b-2 border-transparent py-2 text-sm font-medium text-muted-foreground hover:text-foreground",
+        onHome && "border-brand-yellow text-foreground",
       )}
-      <Button
-        size="lg"
-        className="bg-gradient-to-br from-[#007bff] to-[#00c853] font-bold"
-        onClick={postAd}
-      >
-        <Plus /> POST YOUR AD
+    >
+      Browse ads
+    </Link>
+  );
+
+  const account = user ? (
+    <>
+      <Button variant="ghost" size="lg" onClick={() => go(ROUTES.profile)}>
+        <UserCircle /> <span className="max-w-40 truncate">{user.name || "Profile"}</span>
+      </Button>
+      <Button variant="ghost" size="lg" onClick={() => logout(ROUTES.home)}>
+        <LogOut /> Log out
       </Button>
     </>
+  ) : (
+    <Button variant="ghost" size="lg" onClick={() => go(ROUTES.login)}>
+      <LogIn /> Log in
+    </Button>
+  );
+
+  const postButton = (
+    <Button
+      size="lg"
+      className="h-10 bg-brand-yellow px-4 font-semibold text-brand-navy hover:bg-brand-yellow/85"
+      onClick={postAd}
+    >
+      <Plus /> Post an ad
+    </Button>
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
-      <div className="flex h-16 items-center gap-6 px-4 lg:px-8">
-        <Link href={ROUTES.home}>
+    <header className="sticky top-0 z-40 border-b bg-white">
+      <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-8 px-4 md:px-6">
+        <Link href={ROUTES.home} aria-label={`${SITE.name} home`}>
           <Logo />
         </Link>
-        <nav className="hidden flex-1 items-center gap-2 lg:flex">{actions}</nav>
+        <nav className="hidden flex-1 items-center gap-2 lg:flex">
+          {browseLink}
+          <span className="flex-1" />
+          {account}
+          {postButton}
+        </nav>
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
@@ -89,7 +100,11 @@ export default function Navbar() {
             <SheetHeader>
               <SheetTitle>{SITE.name}</SheetTitle>
             </SheetHeader>
-            <nav className="flex flex-col gap-3 px-4">{actions}</nav>
+            <nav className="flex flex-col items-start gap-3 px-4">
+              {browseLink}
+              {account}
+              {postButton}
+            </nav>
           </SheetContent>
         </Sheet>
       </div>

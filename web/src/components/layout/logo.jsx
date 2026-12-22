@@ -1,15 +1,10 @@
-import { ShoppingBag } from "lucide-react";
+import Image from "next/image";
+import logo from "@/assets/img/campushub-logo-full.png";
+import { cn } from "@/lib/utils";
 import { SITE } from "@/config/site";
 
-export default function Logo({ name = SITE.name }) {
+export default function Logo({ className }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-[#007bff] to-[#00c853] text-white shadow-md">
-        <ShoppingBag className="size-5" />
-      </span>
-      <span className="bg-gradient-to-br from-[#007bff] to-[#00c853] bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">
-        {name}
-      </span>
-    </span>
+    <Image src={logo} alt={SITE.name} sizes="200px" className={cn("h-14 w-auto", className)} />
   );
 }

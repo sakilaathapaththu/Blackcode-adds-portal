@@ -1,8 +1,8 @@
 export const metadata = {
   "metadataBase": new URL("https://spotmyad.blackcodedev.com"),
-  "title": "SpotMyAd — Sri Lanka’s All-in-One Classifieds for Students & Everyone",
-  "description": "SpotMyAd is Sri Lanka’s smart marketplace to post and discover classifieds: assignments & tuition, part-time jobs, services, rentals, electronics, vehicles, and more. Built for university students and everyone across all districts.",
-  "keywords": "SpotMyAd, Sri Lanka classifieds, Sri Lanka ads, Lanka ads, free ads Sri Lanka, post ad Sri Lanka, buy and sell Sri Lanka, second hand Sri Lanka, used phones Sri Lanka, used laptops Sri Lanka, rental rooms Sri Lanka, boarding Sri Lanka, apartments Sri Lanka, vehicles Sri Lanka, cars Sri Lanka, bikes Sri Lanka, tuk Sri Lanka, delivery jobs Sri Lanka, part-time jobs Sri Lanka, freelance Sri Lanka, assignment help Sri Lanka, tuition classes Sri Lanka, graphic design Sri Lanka, web development Sri Lanka, IT services Sri Lanka, digital marketing Sri Lanka, printing Sri Lanka, repair services Sri Lanka, house services Sri Lanka, Colombo Kandy Galle Jaffna Batticaloa Anuradhapura Kurunegala Ratnapura Badulla Matara Gampaha Kalutara Matale Nuwara Eliya Hambantota Trincomalee Mannar Vavuniya Mullaitivu Kilinochchi Polonnaruwa Puttalam Monaragala Kegalle, Western Central Southern Northern Eastern North Western North Central Uva Sabaragamuwa",
+  "title": "CampusHub — Sri Lanka’s All-in-One Classifieds for Students & Everyone",
+  "description": "CampusHub is Sri Lanka’s smart marketplace to post and discover classifieds: assignments & tuition, part-time jobs, services, rentals, electronics, vehicles, and more. Built for university students and everyone across all districts.",
+  "keywords": "CampusHub, Sri Lanka classifieds, Sri Lanka ads, Lanka ads, free ads Sri Lanka, post ad Sri Lanka, buy and sell Sri Lanka, second hand Sri Lanka, used phones Sri Lanka, used laptops Sri Lanka, rental rooms Sri Lanka, boarding Sri Lanka, apartments Sri Lanka, vehicles Sri Lanka, cars Sri Lanka, bikes Sri Lanka, tuk Sri Lanka, delivery jobs Sri Lanka, part-time jobs Sri Lanka, freelance Sri Lanka, assignment help Sri Lanka, tuition classes Sri Lanka, graphic design Sri Lanka, web development Sri Lanka, IT services Sri Lanka, digital marketing Sri Lanka, printing Sri Lanka, repair services Sri Lanka, house services Sri Lanka, Colombo Kandy Galle Jaffna Batticaloa Anuradhapura Kurunegala Ratnapura Badulla Matara Gampaha Kalutara Matale Nuwara Eliya Hambantota Trincomalee Mannar Vavuniya Mullaitivu Kilinochchi Polonnaruwa Puttalam Monaragala Kegalle, Western Central Southern Northern Eastern North Western North Central Uva Sabaragamuwa",
   "authors": [
     {
       "name": "BlackCode Devs"
@@ -32,10 +32,10 @@ export const metadata = {
   },
   "openGraph": {
     "type": "website",
-    "title": "SpotMyAd — Sri Lanka’s All-in-One Classifieds for Students & Everyone",
+    "title": "CampusHub — Sri Lanka’s All-in-One Classifieds for Students & Everyone",
     "description": "Post & discover ads across Sri Lanka: assignments, tuition, jobs, services, rentals, electronics, vehicles, more. Free to list; fast to find.",
     "url": "https://spotmyad.blackcodedev.com/",
-    "siteName": "SpotMyAd",
+    "siteName": "CampusHub",
     "locale": "en_LK",
     "images": [
       {
@@ -47,7 +47,7 @@ export const metadata = {
   },
   "twitter": {
     "card": "summary_large_image",
-    "title": "SpotMyAd — Sri Lanka’s All-in-One Classifieds",
+    "title": "CampusHub — Sri Lanka’s All-in-One Classifieds",
     "description": "Buy, sell, hire, or find help—assignments, tuition, part-time jobs, services, rentals, electronics, vehicles, more.",
     "images": [
       "/og-cover.jpg"
@@ -59,7 +59,7 @@ export const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "SpotMyAd",
+    "name": "CampusHub",
     "url": "https://spotmyad.blackcodedev.com/",
     "logo": "https://spotmyad.blackcodedev.com/logo192.png",
     "sameAs": [
@@ -76,7 +76,7 @@ export const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "SpotMyAd",
+    "name": "CampusHub",
     "url": "https://spotmyad.blackcodedev.com/",
     "potentialAction": {
       "@type": "SearchAction",
@@ -90,7 +90,7 @@ export const jsonLd = [
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Who can post on SpotMyAd?",
+        "name": "Who can post on CampusHub?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "University students and anyone in Sri Lanka can post assignments, tuition, services, jobs, rentals, electronics, vehicles, and more."
@@ -109,7 +109,7 @@ export const jsonLd = [
         "name": "Which areas are covered?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "SpotMyAd covers all districts island-wide including Colombo, Kandy, Galle, Jaffna, Batticaloa, Kurunegala, Anuradhapura, Ratnapura, Badulla, and more."
+          "text": "CampusHub covers all districts island-wide including Colombo, Kandy, Galle, Jaffna, Batticaloa, Kurunegala, Anuradhapura, Ratnapura, Badulla, and more."
         }
       },
       {

@@ -24,7 +24,7 @@ export default function PostCard({ post, sponsored, onView, className }) {
         variant="secondary"
         className={cn(
           "font-semibold",
-          sponsored ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700",
+          sponsored ? "bg-amber-50 text-amber-700" : "bg-secondary text-secondary-foreground",
         )}
       >
         {post.category || "Category"}

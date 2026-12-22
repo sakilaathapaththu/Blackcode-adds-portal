@@ -1,6 +1,6 @@
 export const SITE = {
-  name: "SpotMyAd",
-  tagline: "Your comprehensive solution for all your needs.",
+  name: "CampusHub",
+  tagline: "Buy, sell and find services around your campus.",
   contactEmail: "helloblackcodedev@gmail.com",
   developer: { name: "BlackCode Devs", url: "https://www.blackcodedev.com" },
 };

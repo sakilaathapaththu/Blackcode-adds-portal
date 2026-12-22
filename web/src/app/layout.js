@@ -6,7 +6,7 @@ import { jsonLd } from "@/config/seo";
 import "./globals.css";
 
 export { metadata } from "@/config/seo";
-export const viewport = { themeColor: "#007BFF" };
+export const viewport = { themeColor: "#ffffff" };
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 

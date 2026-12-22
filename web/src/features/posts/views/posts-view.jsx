@@ -29,7 +29,7 @@ export default function PostsView() {
         {sponsored.length > 0 && <SponsoredCarousel posts={sponsored} onView={setSelected} />}
         {regular.length > 0 && (
           <section>
-            <h2 className="mb-4 text-xl font-bold text-primary">All Advertisements</h2>
+            <h2 className="mb-4 text-xl font-bold">Latest ads</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {regular.map((post) => (
                 <PostCard key={post._id} post={post} onView={setSelected} />
