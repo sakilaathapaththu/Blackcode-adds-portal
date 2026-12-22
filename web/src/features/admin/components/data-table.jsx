@@ -11,12 +11,14 @@ import {
 /** `children` is a function that returns the <TableRow> for one item. */
 export default function DataTable({ columns, rows, emptyMessage, children }) {
   return (
-    <Card className="py-0">
+    <Card className="overflow-hidden py-0">
       <Table>
-        <TableHeader>
+        <TableHeader className="bg-muted/60">
           <TableRow>
             {columns.map((column) => (
-              <TableHead key={column}>{column}</TableHead>
+              <TableHead key={column} className="px-4 text-xs font-semibold text-muted-foreground">
+                {column}
+              </TableHead>
             ))}
           </TableRow>
         </TableHeader>
@@ -25,7 +27,12 @@ export default function DataTable({ columns, rows, emptyMessage, children }) {
             rows.map(children)
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length}>{emptyMessage}</TableCell>
+              <TableCell
+                colSpan={columns.length}
+                className="py-12 text-center text-muted-foreground"
+              >
+                {emptyMessage}
+              </TableCell>
             </TableRow>
           )}
         </TableBody>

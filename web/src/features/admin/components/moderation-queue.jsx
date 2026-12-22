@@ -20,10 +20,10 @@ export default function ModerationQueue({ posts, onChanged }) {
   };
 
   return (
-    <DataTable columns={COLUMNS} rows={posts} emptyMessage="No data">
+    <DataTable columns={COLUMNS} rows={posts} emptyMessage="No posts here">
       {(post) => (
         <TableRow key={post._id}>
-          <TableCell className="max-w-xs whitespace-normal">
+          <TableCell className="max-w-xs px-4 py-4 whitespace-normal">
             <p className="font-semibold">{post.title}</p>
             <p className="line-clamp-2 text-xs text-muted-foreground">{post.description || "-"}</p>
           </TableCell>

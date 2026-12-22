@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { Plus } from "lucide-react";
 import DataTable from "@/features/admin/components/data-table";
+import UserDialog from "@/features/admin/components/user-dialog";
 import { deleteUser, setUserRole } from "@/features/admin/api";
 import { isAdmin, ROLES } from "@/features/auth/roles";
 import { useConfirm } from "@/components/shared/use-confirm";
@@ -13,6 +16,8 @@ const COLUMNS = ["Name", "Username", "Email", "Phone", "Role", "Actions"];
 
 export default function UsersTable({ users, currentUserId, onChanged }) {
   const [confirm, confirmDialog] = useConfirm();
+  // null = closed, {} = adding a new account, a user = editing that account
+  const [editing, setEditing] = useState(null);
 
   const confirmThen = ({ request, success, ...dialog }) =>
     confirm({
@@ -42,12 +47,24 @@ export default function UsersTable({ users, currentUserId, onChanged }) {
 
   return (
     <>
-      <DataTable columns={COLUMNS} rows={users} emptyMessage="No users">
+      <div className="mb-3 flex justify-end">
+        <Button size="lg" onClick={() => setEditing({})}>
+          <Plus /> Add admin
+        </Button>
+      </div>
+      <DataTable columns={COLUMNS} rows={users} emptyMessage="No users found">
         {(user) => {
           const isSelf = user._id === currentUserId;
           return (
             <TableRow key={user._id}>
-              <TableCell>{user.name || "-"}</TableCell>
+              <TableCell className="px-4 py-3">
+                <div className="flex items-center gap-3 font-medium">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase">
+                    {(user.name || user.username || "?").charAt(0)}
+                  </span>
+                  {user.name || "-"}
+                </div>
+              </TableCell>
               <TableCell>{user.username || "-"}</TableCell>
               <TableCell>{user.email || "-"}</TableCell>
               <TableCell>{user.phone || "-"}</TableCell>
@@ -56,8 +73,13 @@ export default function UsersTable({ users, currentUserId, onChanged }) {
               </TableCell>
               <TableCell>
                 <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setEditing(user)}>
+                    Edit
+                  </Button>
                   {!isAdmin(user) && (
-                    <Button onClick={() => promote(user)}>Promote to Provider</Button>
+                    <Button variant="outline" onClick={() => promote(user)}>
+                      Make provider
+                    </Button>
                   )}
                   <Button
                     variant="destructive"
@@ -65,7 +87,7 @@ export default function UsersTable({ users, currentUserId, onChanged }) {
                     title={isSelf ? "You cannot delete your own account" : "Delete this user"}
                     onClick={() => remove(user)}
                   >
-                    Delete User
+                    Delete
                   </Button>
                 </div>
               </TableCell>
@@ -73,6 +95,14 @@ export default function UsersTable({ users, currentUserId, onChanged }) {
           );
         }}
       </DataTable>
+      {editing && (
+        <UserDialog
+          user={editing}
+          isSelf={editing._id === currentUserId}
+          onClose={() => setEditing(null)}
+          onSaved={onChanged}
+        />
+      )}
       {confirmDialog}
     </>
   );

@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogIn, LogOut, Menu, Plus, UserCircle } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut, Menu, Plus, UserCircle } from "lucide-react";
 import { toast } from "sonner";
 import { ROUTES } from "@/config/routes";
 import { SITE } from "@/config/site";
 import { useAuth } from "@/features/auth/auth-context";
+import { isAdmin } from "@/features/auth/roles";
 import LoginRequiredDialog from "@/components/layout/login-required-dialog";
 import Logo from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 export default function Navbar() {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const admin = isAdmin(user);
   const onHome = usePathname() === ROUTES.home;
   const [menuOpen, setMenuOpen] = useState(false);
   const [askLogin, setAskLogin] = useState(false);
@@ -49,8 +51,13 @@ export default function Navbar() {
 
   const account = user ? (
     <>
-      <Button variant="ghost" size="lg" onClick={() => go(ROUTES.profile)}>
-        <UserCircle /> <span className="max-w-40 truncate">{user.name || "Profile"}</span>
+      <Button
+        variant="ghost"
+        size="lg"
+        onClick={() => go(admin ? ROUTES.dashboard : ROUTES.profile)}
+      >
+        {admin ? <LayoutDashboard /> : <UserCircle />}
+        <span className="max-w-40 truncate">{admin ? "Dashboard" : user.name || "Profile"}</span>
       </Button>
       <Button variant="ghost" size="lg" onClick={() => logout(ROUTES.home)}>
         <LogOut /> Log out
@@ -62,7 +69,8 @@ export default function Navbar() {
     </Button>
   );
 
-  const postButton = (
+  // admins moderate ads, they do not post them
+  const postButton = !admin && (
     <Button
       size="lg"
       className="h-10 bg-brand-yellow px-4 font-semibold text-brand-navy hover:bg-brand-yellow/85"

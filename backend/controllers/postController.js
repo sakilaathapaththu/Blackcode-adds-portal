@@ -1,3 +1,4 @@
+import { assertKnownCategory } from "./categoryController.js";
 import { HttpError } from "../middleware/errors.js";
 import Post from "../models/Post.js";
 import { removeUpload } from "../utils/uploads.js";
@@ -67,7 +68,10 @@ const reviewedContent = (p) =>
 export const createPost = async (req, res) => {
   const { title, description, price, category, deliveryTime, specializations, contact, startDate, endDate } =
     req.body || {};
+  if (isAdmin(req.user)) throw new HttpError(403, "Admin accounts cannot post ads");
   if (!title || !category) throw new HttpError(400, "Title and category are required");
+
+  await assertKnownCategory(category);
 
   // status, sponsored and sortCount are admin-only, so they are never read here
   const post = await Post.create({
@@ -125,7 +129,10 @@ export const updatePost = async (req, res) => {
   if (title) post.title = title;
   if (description) post.description = description;
   if (price !== undefined) post.price = Number(price) || 0;
-  if (category) post.category = category;
+  if (category && category !== post.category) {
+    await assertKnownCategory(category);
+    post.category = category;
+  }
   if (deliveryTime) post.deliveryTime = deliveryTime;
   if (specializations) post.specializations = parseSpecializations(specializations);
   if (contact) post.contact = contact;

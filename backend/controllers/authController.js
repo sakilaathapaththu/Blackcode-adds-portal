@@ -12,13 +12,13 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const MIN_PASSWORD_LENGTH = 6;
 const MAX_OTP_ATTEMPTS = 5;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^\+?\d{9,15}$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const PHONE_PATTERN = /^\+?\d{9,15}$/;
 
 const randomPassword = () => randomBytes(32).toString("hex");
-const text = (value) => String(value ?? "").trim();
+export const text = (value) => String(value ?? "").trim();
 
-function assertStrongEnough(password) {
+export function assertStrongEnough(password) {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new HttpError(400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
   }

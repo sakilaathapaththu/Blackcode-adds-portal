@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import http from "@/lib/http";
 
 const KEY = "auth"; // { token, user }, same key as the previous app so sessions carry over
 const listeners = new Set();
@@ -28,10 +29,29 @@ function logout(to = "/") {
   window.location.assign(to);
 }
 
+/** The role or details may have changed since sign-in, so ask the server. */
+async function refreshSession() {
+  const stored = localStorage.getItem(KEY);
+  if (!stored) return;
+  try {
+    const { token } = JSON.parse(stored);
+    const { data } = await http.get("/auth/me");
+    // ignore the answer if the person signed out or switched account meanwhile
+    if (localStorage.getItem(KEY) === stored) login(token, { ...data.user, id: data.user._id });
+  } catch (error) {
+    // only a rejected token ends the session, not a network problem
+    if (error.response?.status === 401 && localStorage.getItem(KEY) === stored) logout("/auth");
+  }
+}
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  useEffect(() => {
+    refreshSession();
+  }, []);
 
   const value = useMemo(() => {
     let auth = null;

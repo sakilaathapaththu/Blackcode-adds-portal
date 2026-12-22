@@ -1,14 +1,15 @@
 "use client";
 
 import { useWatch } from "react-hook-form";
-import { CATEGORIES, MAX_DESCRIPTION_WORDS } from "@/features/posts/constants";
+import { MAX_DESCRIPTION_WORDS } from "@/features/posts/constants";
+import { useCategories } from "@/features/posts/use-categories";
 import { SelectField, TextareaField, TextField } from "@/components/form/fields";
 import { Progress } from "@/components/ui/progress";
 import { countWords } from "@/lib/format";
 
-function categoryOptions(current) {
+function categoryOptions(categories, current) {
   // keep an older, unlisted category selectable while editing
-  const names = current && !CATEGORIES.includes(current) ? [current, ...CATEGORIES] : CATEGORIES;
+  const names = current && !categories.includes(current) ? [current, ...categories] : categories;
   return names.map((name) => ({ value: name, label: name }));
 }
 
@@ -30,6 +31,7 @@ function WordCounter() {
  */
 export default function PostFields({ priceProps, priceExtra, contactProps, showWordCount }) {
   const category = useWatch({ name: "category" });
+  const categories = useCategories();
 
   return (
     <>
@@ -38,7 +40,7 @@ export default function PostFields({ priceProps, priceExtra, contactProps, showW
         name="category"
         label="Category"
         placeholder="Select a category"
-        options={categoryOptions(category)}
+        options={categoryOptions(categories, category)}
       />
       <TextField name="price" label="Price (LKR)" inputMode="decimal" {...priceProps} />
       {priceExtra}

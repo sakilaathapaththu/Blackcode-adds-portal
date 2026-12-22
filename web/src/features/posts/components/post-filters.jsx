@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Filter, RotateCcw, Search } from "lucide-react";
-import { CATEGORIES, MAX_FILTER_PRICE, SORT_OPTIONS } from "@/features/posts/constants";
+import { MAX_FILTER_PRICE, SORT_OPTIONS } from "@/features/posts/constants";
 import { DEFAULT_FILTERS } from "@/features/posts/filter-posts";
+import { useCategories } from "@/features/posts/use-categories";
 import { Field } from "@/components/form/field";
 import { OptionSelect } from "@/components/form/option-select";
 import { Button } from "@/components/ui/button";
@@ -18,15 +19,15 @@ import {
 } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 
-const CATEGORY_FILTER_OPTIONS = [
-  { value: "all", label: "All Categories" },
-  ...CATEGORIES.map((c) => ({ value: c, label: c })),
-];
-
 /** The controls themselves, used by both the sidebar and the mobile drawer. */
 function FilterFields({ value, onChange }) {
   const set = (key) => (next) => onChange({ ...value, [key]: next });
   const [min, max] = value.price;
+  const categories = useCategories();
+  const categoryOptions = [
+    { value: "all", label: "All Categories" },
+    ...categories.map((c) => ({ value: c, label: c })),
+  ];
 
   return (
     <div className="grid gap-5">
@@ -43,7 +44,7 @@ function FilterFields({ value, onChange }) {
       <Field label="Category">
         <OptionSelect
           aria-label="Category"
-          options={CATEGORY_FILTER_OPTIONS}
+          options={categoryOptions}
           value={value.category}
           onChange={set("category")}
         />

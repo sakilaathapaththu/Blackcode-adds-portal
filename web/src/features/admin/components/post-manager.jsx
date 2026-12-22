@@ -29,10 +29,12 @@ export default function PostManager({ posts, onChanged }) {
       },
     });
 
-  if (posts.length === 0) return <p>No posts</p>;
+  if (posts.length === 0) {
+    return <p className="py-12 text-center text-muted-foreground">No posts found</p>;
+  }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {posts.map((post) => (
         <PostCardShell key={post._id} post={post} imageClassName="h-40">
           <div className="flex items-start justify-between gap-2">

@@ -27,6 +27,14 @@ export const loginLimits = [
     keyGenerator: byBodyField("usernameOrPhone", "username", "phone"),
   }),
 ];
+// Per account: stops one signed-in user flooding the site with posts and uploads.
+export const postWriteLimit = limiter({
+  windowMs: 60 * MINUTES,
+  limit: 60,
+  keyGenerator: (req) => String(req.user._id),
+  message: { message: "Too many posts or edits. Please try again later." },
+  skip: (req) => req.user.role === "provider",
+});
 export const registerLimit = limiter({ windowMs: 60 * MINUTES, limit: 30 });
 export const googleLimit = limiter({ limit: 100 });
 export const forgotLimits = [

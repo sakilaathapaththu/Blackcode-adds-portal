@@ -74,7 +74,7 @@ function EditPostForm({ post }) {
     const moderation = canModerate ? { status, sponsored: sponsored ? "1" : "0" } : {};
     const body = toPostFormData({ ...values, ...moderation }, image);
     const ok = await runAction(() => updatePost(post._id, body), "Post updated");
-    if (ok) router.push(ROUTES.profile);
+    if (ok) router.push(canModerate ? ROUTES.dashboard : ROUTES.profile);
   };
 
   return (

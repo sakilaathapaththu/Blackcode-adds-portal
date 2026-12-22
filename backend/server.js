@@ -11,6 +11,8 @@ import { connectDB } from "./db/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
+import { seedCategories } from "./controllers/categoryController.js";
 import { errorHandler, HttpError } from "./middleware/errors.js";
 import { SERVABLE_IMAGE, uploadsDir } from "./utils/uploads.js";
 
@@ -111,6 +113,7 @@ app.use((req, res, next) => (req.method === "GET" ? trackMw(req, res, next) : ne
 // ---------- API Routes ----------
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api/categories", categoryRoutes);
 if (adminRoutes) app.use("/api/admin", adminRoutes);
 
 // Metrics routes
@@ -123,6 +126,7 @@ app.use(errorHandler);
 
 // Start
 await connectDB();
+await seedCategories();
 const HOST = process.env.HOST || "127.0.0.1";
 const PORT = Number(process.env.PORT || 5501);
 app.listen(PORT, HOST, () =>

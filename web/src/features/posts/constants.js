@@ -1,14 +1,3 @@
-export const CATEGORIES = [
-  "Web Development",
-  "Design",
-  "Marketing",
-  "AI & ML",
-  "Consulting",
-  "Content Writing",
-  "Education",
-  "Others",
-];
-
 /** Moderation states, matching the API's Post model. */
 export const POST_STATUSES = [
   { value: "pending", label: "Pending", badgeClass: "bg-yellow-100 text-yellow-800" },

@@ -3,6 +3,7 @@ import http, { multipart } from "@/lib/http";
 
 const data = (res) => res.data;
 
+export const getCategories = () => http.get("/categories").then(data);
 export const getPublicPosts = () => http.get("/posts").then(data);
 /** Includes unapproved posts. The API honours this for administrators only. */
 export const getAllPosts = () => http.get("/posts?include=all").then(data);
