@@ -1,8 +1,10 @@
 import axios from "axios";
 
-// Same rule as the previous app: local dev talks to the Express server directly,
-// production uses the same-origin /api proxy.
+// NEXT_PUBLIC_API_URL is the backend's address (set it on Vercel; read at build time).
+// Without it: local dev talks to Express directly, other hosts use a same-origin /api proxy.
 function pickApiBase() {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  if (configured) return configured.endsWith("/api") ? configured : `${configured}/api`;
   if (typeof window === "undefined") return "/api";
   const { protocol, hostname } = window.location;
   const isLocalHost =
