@@ -1,18 +1,45 @@
-// // controllers/postController.js
-
-
+import { assertKnownCategory } from "./categoryController.js";
+import { HttpError } from "../middleware/errors.js";
 import Post from "../models/Post.js";
-import User from "../models/User.js";
-import fs from "fs";
-import path from "path";
+import { removeUpload } from "../utils/uploads.js";
 
-// small helper
+const OWNER_FIELDS = "username name";
+
 const toBool = (v) => {
   if (typeof v === "boolean") return v;
   if (v === "1" || v === 1 || v === "true") return true;
   if (v === "0" || v === 0 || v === "false") return false;
   return undefined;
 };
+
+/** Multipart sends the list as a JSON string. */
+function parseSpecializations(value) {
+  if (!value) return undefined;
+  try {
+    const list = JSON.parse(value);
+    if (Array.isArray(list)) return list.map(String);
+  } catch {
+    // reported below
+  }
+  throw new HttpError(400, "specializations must be a list");
+}
+
+const isAdmin = (user) => user?.role === "provider";
+const isOwner = (post, user) => !!user && String(post.owner._id ?? post.owner) === String(user._id);
+
+async function findPost(id) {
+  const post = await Post.findById(id);
+  if (!post) throw new HttpError(404, "Post not found");
+  return post;
+}
+
+async function findOwnPost(req) {
+  const post = await findPost(req.params.id);
+  if (!isOwner(post, req.user) && !isAdmin(req.user)) {
+    throw new HttpError(403, "Forbidden: not owner");
+  }
+  return post;
+}
 
 const activeDateFilter = () => {
   const now = new Date();
@@ -24,239 +51,136 @@ const activeDateFilter = () => {
   };
 };
 
+/** The parts of a post that an administrator reviews. */
+const reviewedContent = (p) =>
+  JSON.stringify([
+    p.title,
+    p.description,
+    p.price,
+    p.category,
+    p.deliveryTime,
+    [...p.specializations],
+    p.contact,
+    p.image,
+  ]);
+
 // Create post (multipart/form-data; image optional)
 export const createPost = async (req, res) => {
-  try {
-    const {
-      title,
-      description,
-      price,
-      category,
-      deliveryTime,
-      specializations,
-      contact,
-      startDate,
-      endDate,
-      // NOTE: status & sponsored are admin-only; ignore here for normal users
-    } = req.body;
+  const { title, description, price, category, deliveryTime, specializations, contact, startDate, endDate } =
+    req.body || {};
+  if (isAdmin(req.user)) throw new HttpError(403, "Admin accounts cannot post ads");
+  if (!title || !category) throw new HttpError(400, "Title and category are required");
 
-    if (!title || !description || !price || !category)
-      return res
-        .status(400)
-        .json({ message: "Title, description, price, and category are required" });
+  await assertKnownCategory(category);
 
-    const postData = {
-      title,
-      description,
-      price: Number(price),
-      category,
-      deliveryTime: deliveryTime || "",
-      specializations: specializations ? JSON.parse(specializations) : [],
-      owner: req.user._id,
-      contact,
-      // NEW: allow user to schedule visibility window (optional)
-      startDate: startDate ? new Date(startDate) : undefined,
-      endDate: endDate ? new Date(endDate) : undefined,
-      // status stays "pending" until admin approves
-    };
+  // status, sponsored and sortCount are admin-only, so they are never read here
+  const post = await Post.create({
+    title,
+    description,
+    price: Number(price) || 0,
+    category,
+    deliveryTime: deliveryTime || "",
+    specializations: parseSpecializations(specializations) ?? [],
+    owner: req.user._id,
+    contact,
+    startDate: startDate ? new Date(startDate) : undefined,
+    endDate: endDate ? new Date(endDate) : undefined,
+    image: req.file?.url,
+  });
 
-    if (req.file) {
-      postData.image = `/uploads/${req.file.filename}`;
-    }
-
-    const post = await Post.create(postData);
-    await post.populate("owner", "username name");
-    res.status(201).json({ message: "Post created (pending approval)", post });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
+  await post.populate("owner", OWNER_FIELDS);
+  res.status(201).json({ message: "Post created (pending approval)", post });
 };
 
-// Get all posts (public list: only approved + active window)
+// Public list: approved posts inside their date window. Admins may ask for ?include=all
 export const getPosts = async (req, res) => {
-  try {
-    const filter = { status: "approved", ...activeDateFilter() };
+  const includeAll = req.query.include === "all" && isAdmin(req.user);
+  const filter = includeAll ? {} : { status: "approved", ...activeDateFilter() };
 
-    // Optional: let admins view all via ?include=all
-    const includeAll = req.query.include === "all";
-    if (includeAll && req.user?.role === "provider") {
-      delete filter.status;
-      delete filter.$and; // show everything to admin if asked
-    }
-
-    const posts = await Post.find(filter)
-      .sort({ sponsored: -1, sortCount: -1, createdAt: -1 })
-      .populate("owner", "username name");
-
-    res.json(posts);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
+  const posts = await Post.find(filter)
+    .sort({ sponsored: -1, sortCount: -1, createdAt: -1 })
+    .populate("owner", OWNER_FIELDS);
+  res.json(posts);
 };
 
-// Get single post (public: only if approved & active; owner/provider can always see)
+// Public if approved and active; the owner and admins can always see it
 export const getPost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id).populate(
-      "owner",
-      "username name"
-    );
-    if (!post) return res.status(404).json({ message: "Post not found" });
+  const post = await findPost(req.params.id);
+  await post.populate("owner", OWNER_FIELDS);
 
-    const isOwner =
-      req.user && post.owner && post.owner._id.toString() === req.user._id.toString();
-    const isAdmin = req.user && req.user.role === "provider";
-
-    if (!isOwner && !isAdmin) {
-      // public view restriction
-      const now = new Date();
-      const startsOk = !post.startDate || post.startDate <= now;
-      const endsOk = !post.endDate || post.endDate >= now;
-      const active = startsOk && endsOk;
-
-      if (post.status !== "approved" || !active)
-        return res.status(404).json({ message: "Post not found" });
-    }
-
-    res.json(post);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
+  const privileged = isAdmin(req.user) || (post.owner && isOwner(post, req.user));
+  if (!privileged && (post.status !== "approved" || !post.isActive)) {
+    throw new HttpError(404, "Post not found");
   }
+  res.json(post);
 };
 
-// Update post (owner can edit their fields; only admin can change status/sponsored)
+// Owners edit their own fields; only admins change status, sponsored and sortCount
 export const updatePost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
-    if (!post) return res.status(404).json({ message: "Post not found" });
+  const post = await findOwnPost(req);
+  const before = reviewedContent(post);
+  const oldImage = post.image;
 
-    const isOwner = post.owner.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === "provider";
-    if (!isOwner && !isAdmin) return res.status(403).json({ message: "Forbidden: not owner" });
+  const {
+    title, description, price, category, deliveryTime, specializations, contact,
+    startDate, endDate, status, sponsored, sortCount,
+  } = req.body || {};
 
-    const {
-      title,
-      description,
-      price,
-      category,
-      deliveryTime,
-      specializations,
-      contact,
-      startDate,
-      endDate,
-      status,     // admin-only
-      sponsored,  // admin-only
-      sortCount,  // admin-only
-    } = req.body;
-
-    if (title) post.title = title;
-    if (description) post.description = description;
-    if (price !== undefined) post.price = Number(price);
-    if (category) post.category = category;
-    if (deliveryTime) post.deliveryTime = deliveryTime;
-    if (specializations) post.specializations = JSON.parse(specializations);
-    if (contact) post.contact = contact;
-    if (startDate !== undefined) post.startDate = startDate ? new Date(startDate) : undefined;
-    if (endDate !== undefined) post.endDate = endDate ? new Date(endDate) : undefined;
-
-    // admin-only fields
-    if (isAdmin) {
-      if (status) post.status = status; // expects one of enum
-      if (sponsored !== undefined) {
-        const b = toBool(sponsored);
-        if (b !== undefined) post.sponsored = b;
-      }
-      if (sortCount !== undefined) post.sortCount = Number(sortCount) || 0;
-    }
-
-    if (req.file) {
-      // Delete old image (uploads/ at project root)
-      if (post.image) {
-        const oldPath = path.join(process.cwd(), post.image.replace(/^\/+/, ""));
-        if (fs.existsSync(oldPath)) {
-          try {
-            fs.unlinkSync(oldPath);
-          } catch (err) {
-            console.warn("Failed to delete old image", err);
-          }
-        }
-      }
-      post.image = `/uploads/${req.file.filename}`;
-    }
-
-    await post.save();
-    await post.populate("owner", "username name");
-    res.json({ message: "Post updated", post });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
+  if (title) post.title = title;
+  if (description) post.description = description;
+  if (price !== undefined) post.price = Number(price) || 0;
+  if (category && category !== post.category) {
+    await assertKnownCategory(category);
+    post.category = category;
   }
-};
+  if (deliveryTime) post.deliveryTime = deliveryTime;
+  if (specializations) post.specializations = parseSpecializations(specializations);
+  if (contact) post.contact = contact;
+  if (startDate !== undefined) post.startDate = startDate ? new Date(startDate) : undefined;
+  if (endDate !== undefined) post.endDate = endDate ? new Date(endDate) : undefined;
+  if (req.file) post.image = req.file.url;
 
-// Delete post (owner or provider) + image
-export const deletePost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
-    if (!post) return res.status(404).json({ message: "Post not found" });
-
-    if (post.owner.toString() !== req.user._id.toString() && req.user.role !== "provider")
-      return res.status(403).json({ message: "Forbidden: not owner" });
-
-    if (post.image) {
-      const filePath = path.join(process.cwd(), post.image.replace(/^\/+/, ""));
-      if (fs.existsSync(filePath)) {
-        try {
-          fs.unlinkSync(filePath);
-          console.log("Deleted image:", filePath);
-        } catch (err) {
-          console.warn("Failed to delete image:", err);
-        }
-      }
-    }
-
-    await Post.findByIdAndDelete(req.params.id);
-    res.json({ message: "Post deleted successfully" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-// Get posts of the logged-in user (owner can see all their posts in any status)
-export const getUserPosts = async (req, res) => {
-  try {
-    const posts = await Post.find({ owner: req.user._id })
-      .sort({ createdAt: -1 })
-      .populate("owner", "username name");
-    res.json(posts);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
-  }
-};
-
-// ---- NEW: Admin status/sponsor toggle ----
-export const setPostStatus = async (req, res) => {
-  try {
-    const { status, sponsored, sortCount } = req.body; // status in ["pending","approved","canceled"]
-    const post = await Post.findById(req.params.id);
-    if (!post) return res.status(404).json({ message: "Post not found" });
-
+  if (isAdmin(req.user)) {
     if (status) post.status = status;
-    if (sponsored !== undefined) {
-      const b = toBool(sponsored);
-      if (b !== undefined) post.sponsored = b;
-    }
+    const flag = toBool(sponsored);
+    if (flag !== undefined) post.sponsored = flag;
     if (sortCount !== undefined) post.sortCount = Number(sortCount) || 0;
-
-    await post.save();
-    await post.populate("owner", "username name");
-    res.json({ message: "Status updated", post });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error", error: err.message });
+  } else if (post.status === "approved" && reviewedContent(post) !== before) {
+    post.status = "pending"; // changed content needs a new review
   }
+
+  await post.save();
+  if (req.file) await removeUpload(oldImage);
+  await post.populate("owner", OWNER_FIELDS);
+  res.json({ message: "Post updated", post });
+};
+
+export const deletePost = async (req, res) => {
+  const post = await findOwnPost(req);
+  await post.deleteOne();
+  await removeUpload(post.image);
+  res.json({ message: "Post deleted successfully" });
+};
+
+// All of the signed-in user's posts, in any status
+export const getUserPosts = async (req, res) => {
+  const posts = await Post.find({ owner: req.user._id })
+    .sort({ createdAt: -1 })
+    .populate("owner", OWNER_FIELDS);
+  res.json(posts);
+};
+
+// Admin: approve, cancel, sponsor, rank
+export const setPostStatus = async (req, res) => {
+  const { status, sponsored, sortCount } = req.body || {};
+  const post = await findPost(req.params.id);
+
+  if (status) post.status = status;
+  const flag = toBool(sponsored);
+  if (flag !== undefined) post.sponsored = flag;
+  if (sortCount !== undefined) post.sortCount = Number(sortCount) || 0;
+
+  await post.save();
+  await post.populate("owner", OWNER_FIELDS);
+  res.json({ message: "Status updated", post });
 };

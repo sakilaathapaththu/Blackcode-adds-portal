@@ -9,10 +9,8 @@ export default function makeTrackVisitor({ redis }) {
 
   // stable, non-PII hash of IP + User-Agent
   const hashVisitor = (req) => {
-    const ip =
-      (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "")
-        .split(",")[0]
-        .trim();
+    // req.ip honours X-Forwarded-For only from the trusted proxy
+    const ip = req.ip || "";
     const ua = req.headers["user-agent"] || "";
     return crypto.createHash("sha1").update(`${ip}::${ua}`).digest("hex");
   };
