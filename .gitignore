@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Secrets (commit a .env.example with empty values instead)
+.env
+.env.*
+!.env.example
+
+# Build output
+.next/
+out/
+build/
+dist/
+coverage/
+
+# Files uploaded by users at runtime
+backend/uploads/
+
+# Logs
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
