@@ -8,4 +8,4 @@ Disallow: /dashboard
 Disallow: /posts/new
 Disallow: /posts/edit
 
-Sitemap: https://spotmyad.blackcodedev.com/sitemap.xml
+Sitemap: https://campushub.blackcodedev.com/sitemap.xml

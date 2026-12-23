@@ -1,5 +1,5 @@
 export const metadata = {
-  "metadataBase": new URL("https://spotmyad.blackcodedev.com"),
+  "metadataBase": new URL("https://campushub.blackcodedev.com"),
   "title": "CampusHub — Sri Lanka’s All-in-One Classifieds for Students & Everyone",
   "description": "CampusHub is Sri Lanka’s smart marketplace to post and discover classifieds: assignments & tuition, part-time jobs, services, rentals, electronics, vehicles, and more. Built for university students and everyone across all districts.",
   "keywords": "CampusHub, Sri Lanka classifieds, Sri Lanka ads, Lanka ads, free ads Sri Lanka, post ad Sri Lanka, buy and sell Sri Lanka, second hand Sri Lanka, used phones Sri Lanka, used laptops Sri Lanka, rental rooms Sri Lanka, boarding Sri Lanka, apartments Sri Lanka, vehicles Sri Lanka, cars Sri Lanka, bikes Sri Lanka, tuk Sri Lanka, delivery jobs Sri Lanka, part-time jobs Sri Lanka, freelance Sri Lanka, assignment help Sri Lanka, tuition classes Sri Lanka, graphic design Sri Lanka, web development Sri Lanka, IT services Sri Lanka, digital marketing Sri Lanka, printing Sri Lanka, repair services Sri Lanka, house services Sri Lanka, Colombo Kandy Galle Jaffna Batticaloa Anuradhapura Kurunegala Ratnapura Badulla Matara Gampaha Kalutara Matale Nuwara Eliya Hambantota Trincomalee Mannar Vavuniya Mullaitivu Kilinochchi Polonnaruwa Puttalam Monaragala Kegalle, Western Central Southern Northern Eastern North Western North Central Uva Sabaragamuwa",
@@ -34,7 +34,7 @@ export const metadata = {
     "type": "website",
     "title": "CampusHub — Sri Lanka’s All-in-One Classifieds for Students & Everyone",
     "description": "Post & discover ads across Sri Lanka: assignments, tuition, jobs, services, rentals, electronics, vehicles, more. Free to list; fast to find.",
-    "url": "https://spotmyad.blackcodedev.com/",
+    "url": "https://campushub.blackcodedev.com/",
     "siteName": "CampusHub",
     "locale": "en_LK",
     "images": [
@@ -60,8 +60,8 @@ export const jsonLd = [
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "CampusHub",
-    "url": "https://spotmyad.blackcodedev.com/",
-    "logo": "https://spotmyad.blackcodedev.com/logo192.png",
+    "url": "https://campushub.blackcodedev.com/",
+    "logo": "https://campushub.blackcodedev.com/logo192.png",
     "sameAs": [
       "https://www.facebook.com/spotmyad",
       "https://www.instagram.com/spotmyad",
@@ -77,10 +77,10 @@ export const jsonLd = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "CampusHub",
-    "url": "https://spotmyad.blackcodedev.com/",
+    "url": "https://campushub.blackcodedev.com/",
     "potentialAction": {
       "@type": "SearchAction",
-      "target": "https://spotmyad.blackcodedev.com/search?q={query}",
+      "target": "https://campushub.blackcodedev.com/search?q={query}",
       "query-input": "required name=query"
     }
   },
