@@ -4,7 +4,7 @@ The frontend for CampusHub. It talks to the Express API in `../backend`.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000, expects the API on http://127.0.0.1:5501
+npm run dev      # http://localhost:3201, expects the API on http://127.0.0.1:5501
 npm run check    # formatting, lint and production build: run before committing
 npm run format   # apply formatting
 npm start        # production: needs a Node process; keep /api proxied to the backend

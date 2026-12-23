@@ -1,5 +1,7 @@
 /** Page width, spacing and headings, so every screen lines up the same way. */
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Check } from "lucide-react";
+import Logo from "@/components/layout/logo";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export function PageContainer({ className, children }) {
@@ -18,16 +20,37 @@ export function PageHeader({ title, description, action }) {
   );
 }
 
-/** The small centred card used by login, registration and password reset. */
+const PERKS = [
+  "Post ads for your skills and services",
+  "Every ad is reviewed before it goes live",
+  "Contact advertisers directly",
+];
+
+/** Card with a brand panel, used by login, registration and password reset. */
 export function CenteredCard({ title, description, children }) {
   return (
-    <div className="flex justify-center px-4 py-12">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl">{title}</CardTitle>
-          {description && <CardDescription>{description}</CardDescription>}
-        </CardHeader>
-        <CardContent>{children}</CardContent>
+    <div className="flex justify-center px-4 py-10 md:py-14">
+      <Card className="w-full max-w-4xl gap-0 overflow-hidden py-0 shadow-xl md:grid md:grid-cols-[2fr_3fr]">
+        <aside className="hidden flex-col justify-between gap-10 bg-brand-navy p-8 text-white md:flex">
+          <span className="self-start rounded-xl bg-white px-4 py-3">
+            <Logo className="h-24" />
+          </span>
+          <div>
+            <p className="text-2xl leading-snug font-bold">Your campus marketplace.</p>
+            <ul className="mt-5 space-y-3 text-sm text-white/80">
+              {PERKS.map((perk) => (
+                <li key={perk} className="flex gap-2">
+                  <Check className="size-4 shrink-0 text-brand-yellow" /> {perk}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+        <div className="p-6 md:p-10">
+          <h1 className="text-2xl font-bold">{title}</h1>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+          <div className="mt-6">{children}</div>
+        </div>
       </Card>
     </div>
   );

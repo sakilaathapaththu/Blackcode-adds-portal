@@ -12,8 +12,13 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col">
+    <html
+      lang="en"
+      className={`${inter.variable} antialiased`}
+      // browser extensions (e.g. QuillBot) add attributes here before React loads
+      suppressHydrationWarning
+    >
+      <body className="flex min-h-screen flex-col" suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

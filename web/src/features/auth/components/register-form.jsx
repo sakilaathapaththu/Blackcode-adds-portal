@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ROUTES } from "@/config/routes";
 import { registerUser } from "@/features/auth/api";
 import { registerSchema } from "@/features/auth/schemas";
+import GoogleSignIn from "@/features/auth/components/google-sign-in";
 import { useZodForm } from "@/hooks/use-zod-form";
 import { digitsOnly } from "@/lib/format";
 import { runAction } from "@/lib/run-action";
@@ -28,18 +29,24 @@ export default function RegisterForm() {
 
   return (
     <Form form={form} onSubmit={onSubmit}>
-      <TextField name="name" label="Full Name" autoComplete="name" />
-      <TextField name="username" label="Username" autoComplete="username" />
-      <TextField name="email" label="Email" type="email" autoComplete="email" />
-      <TextField
-        name="phone"
-        label="Phone (10 digits)"
-        inputMode="numeric"
-        autoComplete="tel"
-        transform={digitsOnly(10)}
-      />
-      <PasswordField name="password" label="Password" autoComplete="new-password" />
-      <PasswordField name="confirmPassword" label="Confirm Password" autoComplete="new-password" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField name="name" label="Full Name" autoComplete="name" />
+        <TextField name="username" label="Username" autoComplete="username" />
+        <TextField name="email" label="Email" type="email" autoComplete="email" />
+        <TextField
+          name="phone"
+          label="Phone (10 digits)"
+          inputMode="numeric"
+          autoComplete="tel"
+          transform={digitsOnly(10)}
+        />
+        <PasswordField name="password" label="Password" autoComplete="new-password" />
+        <PasswordField
+          name="confirmPassword"
+          label="Confirm Password"
+          autoComplete="new-password"
+        />
+      </div>
       <SubmitButton>Sign Up</SubmitButton>
       <p className="text-center text-xs text-muted-foreground">
         By signing up you agree to our{" "}
@@ -52,6 +59,7 @@ export default function RegisterForm() {
         </Link>
         .
       </p>
+      <GoogleSignIn />
       <p className="text-center text-sm">
         Already have an account?{" "}
         <Link href={ROUTES.login} replace className="text-primary hover:underline">
