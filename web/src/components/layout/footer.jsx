@@ -29,8 +29,8 @@ export default function Footer() {
 
       <div className="bg-brand-navy pt-24 pb-6 text-white/70">
         <div className="mx-auto max-w-[1600px] px-4 md:px-6">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2fr_1fr_1fr_auto]">
-            <div className="col-span-2 flex flex-col items-start gap-4 sm:flex-row sm:items-center md:col-span-1">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 xl:grid-cols-[2fr_1fr_1fr_auto]">
+            <div className="col-span-2 flex flex-col items-start gap-4 sm:flex-row sm:items-center xl:col-span-1">
               <Link
                 href={ROUTES.home}
                 aria-label={`${SITE.name} home`}
@@ -74,7 +74,7 @@ export default function Footer() {
               ))}
             </Column>
 
-            <div className="col-span-2 md:col-span-1">
+            <div className="col-span-2 xl:col-span-1">
               <LiveStats />
             </div>
           </div>
