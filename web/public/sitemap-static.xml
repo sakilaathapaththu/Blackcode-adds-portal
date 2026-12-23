@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Home -->
   <url>
-    <loc>https://spotmyad.blackcodedev.com/</loc>
+    <loc>https://campushub.blackcodedev.com/</loc>
     <lastmod>2025-11-03T00:00:00Z</lastmod>
     <changefreq>hourly</changefreq>
     <priority>1.0</priority>
@@ -10,7 +10,7 @@
 
   <!-- Public test page (remove if dev-only) -->
   <url>
-    <loc>https://spotmyad.blackcodedev.com/test</loc>
+    <loc>https://campushub.blackcodedev.com/test</loc>
     <lastmod>2025-11-03T00:00:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>

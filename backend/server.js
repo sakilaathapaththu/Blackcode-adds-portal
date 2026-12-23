@@ -41,6 +41,7 @@ try {
 const RAW_ALLOWED = [
   process.env.FRONTEND_ORIGIN,
   // Production origins
+  "https://campushub.blackcodedev.com",
   "https://spotmyad.blackcodedev.com",
   "https://api.spotmyad.blackcodedev.com",
   // Local dev origins
